@@ -1,0 +1,23 @@
+function Jaco=adjointjacobian_heat_standard(mesh,ua,us,flux,level,theta,Middle,rho,h,contk,dt,Nt,Nt_on)
+% Calculate the PMI Jacobian according to the standard way
+% Author: Dr. Farouk Nouizi
+% Date: 3/14/2019
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+delta=min(ua)/10;
+if delta<=0
+    delta=0.0001;
+end
+
+p=mesh.p; % the mesh coordinates
+n_p=size(p,2);  %number of nodes
+
+Jaco=zeros(n_p,n_p);
+for i_p=1:n_p
+    change=zeros(n_p,1);
+    change(i_p)=delta;
+    newua=ua+change;
+    temp_flux=AI_heatequation_Foward(mesh,newua,us,level,theta,Middle,rho,h,contk,dt,Nt,Nt_on);
+    
+    Jaco(:,i_p)=(temp_flux-flux)/delta;
+end
+end
